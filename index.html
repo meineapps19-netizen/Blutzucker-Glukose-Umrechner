@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Zucker">
+<meta name="theme-color" content="#0f766e">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="icon" href="icon-192.png">
+<title>Blutzucker Umrechner</title>
+<style>
+:root{--bg:#f1f5f4;--card:#fff;--text:#10201e;--muted:#5b6b69;--accent:#0f766e;--line:#cfdad8}
+@media (prefers-color-scheme:dark){:root{--bg:#0d1514;--card:#16211f;--text:#eef5f4;--muted:#9fb1ae;--accent:#2dd4bf;--line:#2c3d3a}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font-family:-apple-system,system-ui,"Helvetica Neue",sans-serif;padding:max(20px,env(safe-area-inset-top)) max(16px,env(safe-area-inset-right)) max(24px,env(safe-area-inset-bottom)) max(16px,env(safe-area-inset-left));min-height:100vh}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+main{max-width:480px;margin:0 auto}
+h1{font-size:26px;margin:8px 0 4px}
+.sub{color:var(--muted);font-size:17px;margin:0 0 20px;line-height:1.4}
+.card{background:var(--card);border:2px solid var(--line);border-radius:20px;padding:18px;margin-bottom:14px}
+label{display:block;font-size:18px;font-weight:600;margin-bottom:8px}
+.row{display:flex;align-items:baseline;gap:10px}
+input{width:100%;font-size:44px;font-weight:700;padding:10px 12px;border:2px solid var(--line);border-radius:14px;background:var(--bg);color:var(--text);font-family:inherit;-webkit-appearance:none;appearance:none;min-width:0}
+input:focus{outline:3px solid var(--accent);border-color:var(--accent)}
+.unit{font-size:22px;font-weight:600;color:var(--accent);white-space:nowrap}
+.arrow{text-align:center;font-size:28px;color:var(--muted);margin:-4px 0 10px}
+button{width:100%;font-size:20px;font-weight:600;padding:16px;border:0;border-radius:16px;background:var(--accent);color:#fff;font-family:inherit}
+@media (prefers-color-scheme:dark){button{color:#052e2a}}
+.hint{color:var(--muted);font-size:15px;line-height:1.5;margin-top:18px}
+</style>
+<main>
+  <h1>Blutzucker umrechnen</h1>
+  <p class="sub">Tippe einen Wert ein. Der andere Wert erscheint sofort.</p>
+
+  <div class="card">
+    <label for="mmol">mmol/l</label>
+    <div class="row"><input id="mmol" inputmode="decimal" autocomplete="off" placeholder="z. B. 5,6"><span class="unit">mmol/l</span></div>
+  </div>
+
+  <div class="arrow" aria-hidden="true">⇅</div>
+
+  <div class="card">
+    <label for="mg">mg/dl</label>
+    <div class="row"><input id="mg" inputmode="decimal" autocomplete="off" placeholder="z. B. 100"><span class="unit">mg/dl</span></div>
+  </div>
+
+  <button id="clear" type="button">Löschen</button>
+
+  <p class="hint">Rechnung: mg/dl geteilt durch 18 gibt mmol/l. mmol/l mal 18 gibt mg/dl. Die Werte sind gerundet.
+  Diese App ersetzt keinen Rat vom Arzt.</p>
+</main>
+
+<script>
+(function(){
+  var F = 18.016; // 1 mmol/l Glukose = 18,016 mg/dl
+  var mg = document.getElementById('mg');
+  var mmol = document.getElementById('mmol');
+  function num(s){
+    s = String(s).replace(',', '.').replace(/[^0-9.]/g, '');
+    var p = s.split('.'); if (p.length > 2) s = p[0] + '.' + p.slice(1).join('');
+    return s === '' || s === '.' ? NaN : parseFloat(s);
+  }
+  function fmt(n, d){ return n.toFixed(d).replace('.', ','); }
+  mg.addEventListener('input', function(){
+    var v = num(mg.value);
+    mmol.value = isNaN(v) ? '' : fmt(v / F, 1);
+  });
+  mmol.addEventListener('input', function(){
+    var v = num(mmol.value);
+    mg.value = isNaN(v) ? '' : String(Math.round(v * F));
+  });
+  document.getElementById('clear').addEventListener('click', function(){
+    mg.value = ''; mmol.value = ''; mmol.focus();
+  });
+})();
+</script>
+<script>
+if("serviceWorker" in navigator){window.addEventListener("load",function(){navigator.serviceWorker.register("sw.js").catch(function(){});});}
+</script>
+</body>
+</html>
